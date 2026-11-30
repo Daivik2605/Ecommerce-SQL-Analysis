@@ -1,0 +1,5 @@
+_INTERVIEW_PREP.md
+*.db
+*.csv
+__pycache__/
+.DS_Store

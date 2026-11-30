@@ -1,4 +1,7 @@
--- What is the average order cancellation rate on Olist, and how does this impact seller performance?
+-- What is the order cancellation rate on Olist? (result is a PERCENTAGE)
 SELECT
-	ROUND(100.0 * COUNT(CASE WHEN o.order_status = 'canceled' THEN o.order_id END)/COUNT(o.order_id), 2) AS avg_order_cancelation_rate
-FROM olist_orders_dataset o;
+	SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders,
+	COUNT(*)                                                   AS total_orders,
+	ROUND(100.0 * SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END)
+	      / COUNT(*), 2)                                       AS cancellation_rate_pct
+FROM olist_orders_dataset;
