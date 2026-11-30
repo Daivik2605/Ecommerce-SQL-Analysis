@@ -15,7 +15,7 @@ order_paid AS (
 customer AS (
 	SELECT
 		c.customer_unique_id,
-		julianday((SELECT ref_date FROM ref)) - julianday(MAX(o.order_purchase_timestamp)) AS recency_days,
+		(SELECT ref_date FROM ref)::date - MAX(o.order_purchase_timestamp)::date          AS recency_days,  -- date - date = whole days
 		COUNT(DISTINCT o.order_id)                                                          AS frequency,
 		SUM(op.paid)                                                                        AS monetary
 	FROM olist_orders_dataset o

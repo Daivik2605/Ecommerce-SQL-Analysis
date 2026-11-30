@@ -22,4 +22,4 @@ WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NU
 
 -- 3) Orders with more than one review (fan-out risk when joining reviews)
 SELECT COUNT(*) AS orders_with_multiple_reviews
-FROM (SELECT order_id FROM olist_order_reviews_dataset GROUP BY order_id HAVING COUNT(*) > 1);
+FROM (SELECT order_id FROM olist_order_reviews_dataset GROUP BY order_id HAVING COUNT(*) > 1) AS multi;

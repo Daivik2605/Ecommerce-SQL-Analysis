@@ -3,7 +3,7 @@
 -- Revenue = amount paid on delivered orders (R$). Partial months (2016, Sep-Oct 2018) excluded.
 WITH monthly AS (
 	SELECT
-		strftime('%Y-%m', o.order_purchase_timestamp) AS month,
+		TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
 		COUNT(DISTINCT o.order_id)                    AS orders,
 		SUM(p.payment_value)                          AS revenue
 	FROM olist_orders_dataset o

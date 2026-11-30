@@ -8,7 +8,7 @@ WITH order_review AS (
 		       ROW_NUMBER() OVER (PARTITION BY order_id
 		                          ORDER BY review_answer_timestamp DESC) AS rn
 		FROM olist_order_reviews_dataset
-	)
+	) AS ranked_reviews
 	WHERE rn = 1
 )
 SELECT

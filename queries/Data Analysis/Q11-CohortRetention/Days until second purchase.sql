@@ -1,5 +1,5 @@
 -- Q11b. For repeat buyers, how long until they come back?
--- Techniques: window functions ROW_NUMBER() and LEAD(), julianday() date difference, bucketing.
+-- Techniques: window functions ROW_NUMBER() and LEAD(), interval-to-days conversion, bucketing.
 WITH customer_orders AS (
 	SELECT
 		c.customer_unique_id,
@@ -12,7 +12,7 @@ WITH customer_orders AS (
 	WHERE o.order_status = 'delivered'
 ),
 gaps AS (
-	SELECT julianday(next_order_ts) - julianday(order_purchase_timestamp) AS days_to_second
+	SELECT EXTRACT(EPOCH FROM next_order_ts - order_purchase_timestamp) / 86400.0 AS days_to_second  -- interval -> days
 	FROM customer_orders
 	WHERE order_no = 1 AND next_order_ts IS NOT NULL
 )

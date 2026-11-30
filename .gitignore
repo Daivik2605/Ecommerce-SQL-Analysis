@@ -3,3 +3,5 @@ _INTERVIEW_PREP.md
 *.csv
 __pycache__/
 .DS_Store
+query_results.txt
+data/

@@ -1,12 +1,12 @@
 # 📊 E-commerce Sales Analysis (SQL Project)
 
-Data preparation and business analysis of the **Brazilian E-commerce Public Dataset by Olist** using **SQL (SQLite)**.
+Data preparation and business analysis of the **Brazilian E-commerce Public Dataset by Olist** using **PostgreSQL**.
 The dataset covers ~100,000 orders placed on Brazilian marketplaces between September 2016 and October 2018.
 The project answers **18 business questions** about revenue, customers, products, sellers and delivery, starting with basic aggregations and moving on to CTEs, window functions and subqueries.
 
 > **All money values are in Brazilian reais (R$), not US dollars.**
 
-[![SQL Project](https://img.shields.io/badge/SQL-SQLite-blue)](#)
+[![SQL Project](https://img.shields.io/badge/SQL-PostgreSQL-336791)](#)
 [![Dataset](https://img.shields.io/badge/Dataset-100K%2B%20orders-success)](#)
 [![Status](https://img.shields.io/badge/Status-Revised%20Nov%202026-brightgreen)](#corrections-november-2026)
 
@@ -16,22 +16,34 @@ The project answers **18 business questions** about revenue, customers, products
 
 ```
 queries/
-├── Data Preparation/   type conversion, NULL handling, category translation
+├── Data Preparation/   00_run_all.sql builds the database: schema with primary/foreign keys,
+│                       CSV load, category translation and NULL handling, indexes, row-count checks
 ├── Data Exploration/   row counts, data quality checks (fan-out, customer keys), revenue definitions
 └── Data Analysis/
     ├── Q1  – Q9        core business questions
     └── Q10 – Q18       advanced questions (CTEs, window functions, subqueries)
 scripts/
-└── build_database.py   rebuilds olist.db from the Kaggle CSVs so every query can be rerun
+└── run_all_queries.sh  runs every query and saves the output (quick regression check)
 ```
 
-## ▶️ How to Reproduce
+## ▶️ How to Reproduce (PostgreSQL)
 
-1. Download the CSVs from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
-2. `pip install pandas`, then `python scripts/build_database.py path/to/csv_folder olist.db`
-3. Open `olist.db` in DB Browser for SQLite (or any SQLite client) and run the files in `queries/`.
+1. Install PostgreSQL. On macOS:
+   ```bash
+   brew install postgresql@17 && brew services start postgresql@17
+   echo 'export PATH="$(brew --prefix postgresql@17)/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+   ```
+   (Or install [Postgres.app](https://postgresapp.com).)
+2. Download the CSVs from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) into a `data/` folder in the project root.
+3. From the project root:
+   ```bash
+   createdb olist
+   psql -d olist -f "queries/Data Preparation/00_run_all.sql"
+   ./scripts/run_all_queries.sh        # optional: runs every query and saves the output to query_results.txt
+   ```
+4. Run any file with `psql -d olist -f "<file>.sql"`, or open the files in pgAdmin, DBeaver or VS Code.
 
-The script applies the same steps as `queries/Data Preparation/`. It converts timestamps to ISO format so `strftime()` works, keeps zip codes as text, translates category names to English, labels missing categories `N/A` and adds indexes on the join keys.
+The schema stores money as `NUMERIC(10,2)` and timestamps as `TIMESTAMP`, and uses primary and foreign keys throughout. `order_reviews` has no primary key because some orders have more than one review (see Corrections).
 
 ---
 
@@ -72,19 +84,19 @@ The script applies the same steps as `queries/Data Preparation/`. It converts ti
 
 | # | Question | SQL techniques |
 |---|----------|----------------|
-| Q1 | What is total revenue and how has it changed by quarter? | joins, filtering, `strftime`, CASE |
+| Q1 | What is total revenue and how has it changed by quarter? | joins, filtering, `EXTRACT(QUARTER)` |
 | Q2 | How many orders were placed, and what are the top categories and products? | aggregation, `COUNT(DISTINCT)` |
 | Q3 | Which product categories lead by sales and by volume? | multi-table joins |
 | Q4 | What is the average order value overall, by payment type and by category? | **aggregate-before-join CTEs** |
-| Q5 | How many sellers are active each quarter, and how many are new? | CTE, `MIN`, `LAG()` |
+| Q5 | How many sellers are active each quarter, and how many are new? | CTE, `TO_CHAR`, `MIN`, `LAG()` |
 | Q6 | How are seller ratings distributed, and how do they relate to sales? | `ROW_NUMBER()` dedupe, CTE, windowed share |
 | Q7 | How many customers buy again, and what share of revenue do they drive? | `customer_unique_id`, CTEs |
 | Q8 | What is the average rating, and how does it relate to sales? | `ROW_NUMBER()`, `SUM() OVER ()` |
 | Q9 | What is the cancellation rate, overall and by seller? | conditional `COUNT(DISTINCT)`, `HAVING` |
 | Q10 | How fast is revenue growing month over month and year over year? | `LAG()`, running total, moving average, self-join |
-| Q11 | Do new customers come back, and how long do they take? | cohort CTEs, `LEAD()`, date math |
+| Q11 | Do new customers come back, and how long do they take? | cohort CTEs, `DATE_TRUNC`, `LEAD()` |
 | Q12 | Which customer segments matter most (RFM)? | `NTILE()`, scalar subquery, CASE segmentation |
-| Q13 | How do late deliveries affect reviews, and which states suffer most? | `julianday()`, `RANK()`, benchmark subquery |
+| Q13 | How do late deliveries affect reviews, and which states suffer most? | date/interval arithmetic, `RANK()`, benchmark subquery |
 | Q14 | How concentrated is revenue among sellers (Pareto)? | cumulative `SUM() OVER`, `UNION ALL` |
 | Q15 | Which categories rose or fell in the ranking between 2017 and 2018? | `DENSE_RANK()` with `PARTITION BY`, self-join |
 | Q16 | Where does freight take the largest share of the order? | per-order CTE, benchmark subquery |
@@ -95,6 +107,8 @@ The script applies the same steps as `queries/Data Preparation/`. It converts ti
 
 ## 🛠️ Corrections (November 2026)
 
+The project was first built in SQLite (DB Browser) and has been migrated to PostgreSQL.
+
 I re-audited this project after first publishing it and found several errors in my own queries. I've left them documented here because the fixes say more about the analysis than the original numbers did.
 
 | What I reported | What was wrong | Corrected |
@@ -104,7 +118,7 @@ I re-audited this project after first publishing it and found several errors in 
 | **"CPO" ~$167, profit ~$86** | Price + freight is what the customer pays, not a cost. The profit formula `payment − (price − freight)` also had a sign error. **Olist publishes no cost data**, so profit can't be calculated from this dataset. | Removed. Replaced with item value, freight and freight share. |
 | **$15.4 Million USD** | Wrong currency. | **R$15.4M** |
 | Higher-rated sellers had more orders (Q6) | Grouped by each **order's** review score, not by seller rating. 555 orders have several reviews, which caused more fan-out. | Rated each seller (one review per order), then grouped sellers into rating bands |
-| Active sellers query (Q5) | Selected `seller_id` and `shipping_limit_date` without aggregating them. SQLite returns an arbitrary row's value for those. | Removed those columns and added new sellers per quarter |
+| Active sellers query (Q5) | Selected `seller_id` and `shipping_limit_date` without aggregating them. SQLite (the original engine) returned an arbitrary row's value for those. PostgreSQL rejects the query outright. | Removed those columns and added new sellers per quarter |
 | Cancellation rate "0.63" | Missing unit. The seller-level query also counted item rows. | **0.63%**, counting distinct orders |
 | "Top 10 best-selling products" | The query listed product **categories**. | Renamed, and added a real top-10 products query |
 | Review revenue (Q8) | Joining reviews directly to items double-counted the 555 orders with several reviews. | Keep the latest review per order with `ROW_NUMBER()` |

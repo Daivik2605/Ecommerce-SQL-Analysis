@@ -3,8 +3,8 @@
 WITH deliveries AS (
 	SELECT
 		c.customer_state,
-		julianday(o.order_delivered_customer_date) - julianday(o.order_purchase_timestamp) AS delivery_days,
-		CASE WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date)
+		EXTRACT(EPOCH FROM o.order_delivered_customer_date - o.order_purchase_timestamp) / 86400.0 AS delivery_days,
+		CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
 		     THEN 1 ELSE 0 END                                                             AS is_late
 	FROM olist_orders_dataset o
 	JOIN olist_customers_dataset c ON c.customer_id = o.customer_id
@@ -14,8 +14,8 @@ WITH deliveries AS (
 SELECT
 	customer_state,
 	COUNT(*)                                     AS orders,
-	ROUND(AVG(delivery_days), 1)                 AS avg_delivery_days,
-	ROUND(AVG(delivery_days) - (SELECT AVG(delivery_days) FROM deliveries), 1) AS vs_national_avg_days,
+	ROUND(AVG(delivery_days)::numeric, 1)        AS avg_delivery_days,
+	ROUND((AVG(delivery_days) - (SELECT AVG(delivery_days) FROM deliveries))::numeric, 1) AS vs_national_avg_days,
 	ROUND(100.0 * AVG(is_late), 1)               AS late_rate_pct,
 	RANK() OVER (ORDER BY AVG(is_late) DESC)     AS late_rank
 FROM deliveries

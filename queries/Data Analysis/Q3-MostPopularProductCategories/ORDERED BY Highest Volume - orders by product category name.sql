@@ -1,6 +1,6 @@
 SELECT
 	p.product_category_name,
-	product_category_name_english,
+	p.product_category_name_english,
 	SUM(oi.price + oi.freight_value) AS total_sales,
 	COUNT(DISTINCT oi.order_id) AS total_orders
 FROM
@@ -12,5 +12,5 @@ JOIN
 WHERE
 	o.order_status = 'delivered'
 	AND o.order_delivered_customer_date IS NOT NULL
-GROUP BY p.product_category_name
+GROUP BY p.product_category_name, p.product_category_name_english
 ORDER BY total_orders DESC;

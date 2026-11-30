@@ -2,8 +2,8 @@
 -- Techniques: CTE + self-join on month number.
 WITH monthly AS (
 	SELECT
-		strftime('%Y', o.order_purchase_timestamp) AS yr,
-		strftime('%m', o.order_purchase_timestamp) AS mo,
+		TO_CHAR(o.order_purchase_timestamp, 'YYYY') AS yr,
+		TO_CHAR(o.order_purchase_timestamp, 'MM')   AS mo,
 		SUM(p.payment_value)                       AS revenue
 	FROM olist_orders_dataset o
 	JOIN olist_order_payments_dataset p ON p.order_id = o.order_id

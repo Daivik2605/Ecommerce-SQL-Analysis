@@ -7,7 +7,7 @@ WITH order_review AS (
 		SELECT order_id, review_score,
 		       ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY review_answer_timestamp DESC) AS rn
 		FROM olist_order_reviews_dataset
-	)
+	) AS ranked_reviews
 	WHERE rn = 1
 ),
 seller_orders AS (            -- one row per seller per order
@@ -15,7 +15,7 @@ seller_orders AS (            -- one row per seller per order
 		oi.seller_id,
 		oi.order_id,
 		SUM(oi.price + oi.freight_value) AS order_revenue,
-		MAX(CASE WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date)
+		MAX(CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
 		         THEN 1 ELSE 0 END)      AS is_late
 	FROM olist_order_items_dataset oi
 	JOIN olist_orders_dataset o ON o.order_id = oi.order_id

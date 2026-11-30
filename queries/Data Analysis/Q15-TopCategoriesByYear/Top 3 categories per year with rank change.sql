@@ -2,14 +2,14 @@
 -- Techniques: CTE, DENSE_RANK() partitioned by year, self-join on the ranked CTE.
 WITH cat_year AS (
 	SELECT
-		strftime('%Y', o.order_purchase_timestamp) AS yr,
+		TO_CHAR(o.order_purchase_timestamp, 'YYYY') AS yr,
 		p.product_category_name_english            AS category,
 		SUM(oi.price + oi.freight_value)           AS revenue
 	FROM olist_order_items_dataset oi
 	JOIN olist_orders_dataset o   ON o.order_id   = oi.order_id
 	JOIN olist_products_dataset p ON p.product_id = oi.product_id
 	WHERE o.order_status = 'delivered'
-	  AND strftime('%Y', o.order_purchase_timestamp) IN ('2017', '2018')
+	  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) IN (2017, 2018)
 	GROUP BY yr, category
 ),
 ranked AS (
