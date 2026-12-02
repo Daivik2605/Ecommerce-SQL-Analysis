@@ -63,15 +63,15 @@ The schema stores money as `NUMERIC(10,2)` and timestamps as `TIMESTAMP`, and us
 
 ### Delivery is what drives bad reviews
 - **6.8%** of orders arrived after the estimated date. Average delivery took 12.6 days.
-- Reviews fall sharply once an order is late. Orders delivered on time or early average **4.15–4.30 stars**. Orders 8+ days late average **1.7 stars**, and **80%** of their reviews are 1–2 stars (Q13).
+- Reviews fall sharply once an order is late. Orders delivered on time or early average **4.17–4.31 stars**. Orders 8+ days late average **1.7 stars**, and **77%** of their reviews are 1–2 stars (Q13).
 - Northeastern states wait longest. Alagoas averages 24.5 days with a 21% late rate, against a national average of 12.6 days (Q13b). Northern and northeastern customers also pay the most freight relative to order value: up to 22% in Roraima against 14% nationally (Q16).
 
 ### Products and sellers
 - Top categories by revenue: **health & beauty (R$1.41M)**, **watches & gifts (R$1.26M)**, **bed, bath & table**. Bed, bath & table sells the most units.
 - Housewares, baby and auto moved up the ranking in 2018. Toys and cool stuff dropped (Q15).
 - Revenue is concentrated: **the top 20% of sellers (551 of 2,970) generate 80%** of revenue, and the top 1% generate 25% (Q14).
-- Sellers rated 4.0–4.5 bring in **61% of revenue**. Sellers averaging 4.5+ are mostly small: 28 orders each on average, against 85 for the 4.0–4.5 group. Ratings alone don't predict volume (Q6).
-- Several high-volume sellers are rated below the platform average (4.07). The largest has 973 orders and a 3.49 average (Q17).
+- Sellers rated 4.0–4.5 bring in **63% of revenue**. Sellers averaging 4.5+ are mostly small: 28 orders each on average, against 84 for the 4.0–4.5 group. Ratings alone don't predict volume (Q6).
+- Several high-volume sellers are rated below the platform average (4.09). The largest has 967 orders and a 3.50 average (Q17).
 
 ### Payments
 - Credit card accounts for 78.5% of revenue, boleto for 18%.
@@ -117,11 +117,11 @@ I re-audited this project after first publishing it and found several errors in 
 | **AOV ~$205** | **Join fan-out.** Payments and items were joined on `order_id` in one query, so an order with 3 items and 2 payment rows became 6 rows and `SUM(payment_value)` was inflated. The join produced 115,027 rows for 96,469 orders. | Aggregate each table to one row per order first: **AOV R$159.86** |
 | **"CPO" ~$167, profit ~$86** | Price + freight is what the customer pays, not a cost. The profit formula `payment − (price − freight)` also had a sign error. **Olist publishes no cost data**, so profit can't be calculated from this dataset. | Removed. Replaced with item value, freight and freight share. |
 | **$15.4 Million USD** | Wrong currency. | **R$15.4M** |
-| Higher-rated sellers had more orders (Q6) | Grouped by each **order's** review score, not by seller rating. 555 orders have several reviews, which caused more fan-out. | Rated each seller (one review per order), then grouped sellers into rating bands |
+| Higher-rated sellers had more orders (Q6) | Grouped by each **order's** review score, not by seller rating. 547 orders have several reviews, which caused more fan-out. | Rated each seller (one review per order), then grouped sellers into rating bands |
 | Active sellers query (Q5) | Selected `seller_id` and `shipping_limit_date` without aggregating them. SQLite (the original engine) returned an arbitrary row's value for those. PostgreSQL rejects the query outright. | Removed those columns and added new sellers per quarter |
 | Cancellation rate "0.63" | Missing unit. The seller-level query also counted item rows. | **0.63%**, counting distinct orders |
 | "Top 10 best-selling products" | The query listed product **categories**. | Renamed, and added a real top-10 products query |
-| Review revenue (Q8) | Joining reviews directly to items double-counted the 555 orders with several reviews. | Keep the latest review per order with `ROW_NUMBER()` |
+| Review revenue (Q8) | Joining reviews directly to items double-counted the 547 orders with several reviews. | Keep the latest review per order with `ROW_NUMBER()` |
 
 `queries/Data Exploration/Data quality checks - join fan-out and customer keys.sql` runs both key checks (customer IDs and fan-out) before any analysis.
 
