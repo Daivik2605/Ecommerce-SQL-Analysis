@@ -1,13 +1,13 @@
 # 📊 E-commerce Sales Analysis (SQL Project)
 
 Data preparation and business analysis of the **Brazilian E-commerce Public Dataset by Olist** using **PostgreSQL**.
-The dataset covers ~100,000 orders placed on Brazilian marketplaces between September 2016 and October 2018.
+The dataset covers 99,441 orders placed on Brazilian marketplaces between September 2016 and October 2018.
 The project answers **18 business questions** about revenue, customers, products, sellers and delivery, starting with basic aggregations and moving on to CTEs, window functions and subqueries.
 
 > **All money values are in Brazilian reais (R$), not US dollars.**
 
 [![SQL Project](https://img.shields.io/badge/SQL-PostgreSQL-336791)](#)
-[![Dataset](https://img.shields.io/badge/Dataset-100K%2B%20orders-success)](#)
+[![Dataset](https://img.shields.io/badge/Dataset-99K%20orders-success)](#)
 [![Status](https://img.shields.io/badge/Status-Revised%20Nov%202026-brightgreen)](#corrections-november-2026)
 
 ---
@@ -50,13 +50,13 @@ The schema stores money as `NUMERIC(10,2)` and timestamps as `TIMESTAMP`, and us
 ## 🔍 Key Findings
 
 ### Revenue and orders
-- **R$15.42M** paid on **96,470** delivered orders.
+- **R$15.42M** paid on **96,470** delivered orders. (Average order value uses 96,469, because one delivered order has no payment record.)
 - Quarterly revenue peaked in **Q2 2018 (R$3.27M)**. The best single month was **November 2017 (Black Friday)**: 7,289 orders and R$1.15M, +54% on October.
 - 2018 months were **+52% to +746% year over year** compared with 2017 (Q10).
 - **Average order value: R$159.86.** Freight is 14.3% of what customers pay, and the average order has 1.14 items.
 
 ### Customers: almost nobody comes back
-- Only **2,801 of 93,358 customers (3.0%)** placed more than one delivered order. Together they account for **5.6% of revenue**.
+- Only **2,801 of 93,357 customers (3.0%)** placed more than one delivered order. Together they account for **5.6% of revenue**.
 - **30%** of those "repeat" customers placed their second order **on the same day** as the first, which is a split basket rather than loyalty. Counting only purchases on different days, the repeat rate is **2.2%** (Q11b).
 - Monthly cohorts show that only **1–4%** of new customers ever return (Q11). Later cohorts look lower partly because they had less time to come back.
 - RFM segmentation (Q12) shows **40% of revenue** came from big spenders who haven't bought in about 11 months. They are the natural target for a win-back campaign.
